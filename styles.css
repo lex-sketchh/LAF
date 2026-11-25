@@ -7,29 +7,30 @@
    ========================================================================== */
 
 :root {
-  --bg-page: #D4D0B9;
-  --bg-surface: #ECEAE1;
-  --bg-surface-hover: #F4F2EB;
-  --color-primary: #90997F;
+  --bg-page: #d4d0b9;
+  --bg-surface: #eceae1;
+  --bg-surface-hover: #f4f2eb;
+  --color-primary: #90997f;
   --color-accent: #394931;
-  --color-accent-hover: #2C3925;
-  --text-main: #2A3524;
-  --text-muted: #5C6456;
-  --border-subtle: #B6B5A3;
+  --color-accent-hover: #2c3925;
+  --text-main: #2a3524;
+  --text-muted: #5c6456;
+  --border-subtle: #b6b5a3;
   --border-focus: #394931;
 
-  --status-open-bg: #DCE4D3;
-  --status-open-text: #2D4224;
-  --status-pending-bg: #EDE0C2;
-  --status-pending-text: #6B4E16;
-  --status-returned-bg: #D5E2E6;
+  --status-open-bg: #dce4d3;
+  --status-open-text: #2d4224;
+  --status-pending-bg: #ede0c2;
+  --status-pending-text: #6b4e16;
+  --status-returned-bg: #d5e2e6;
   --status-returned-text: #224752;
-  --status-closed-bg: #DCDAD0;
-  --status-closed-text: #55574F;
-  --color-danger: #9B3B33;
+  --status-closed-bg: #dcdad0;
+  --status-closed-text: #55574f;
+  --color-danger: #9b3b33;
 
-  --font-serif: 'Fraunces', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans:
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 
   --radius-card: 22px;
   --radius-input: 12px;
@@ -157,7 +158,9 @@ body {
   padding: 0.45rem 0.8rem;
   border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .nav-tab:hover {
@@ -369,12 +372,14 @@ textarea {
   background-color: transparent;
   border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-input);
-  transition: border-color 0.2s, background-color 0.2s;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #7D8175;
+  color: #7d8175;
 }
 
 input:focus,
@@ -412,7 +417,7 @@ textarea:focus {
 /* Buttons */
 .btn-primary {
   background-color: var(--color-accent);
-  color: #FFFFFF;
+  color: #ffffff;
   border: none;
   border-radius: var(--radius-input);
   padding: 0.88rem 1.4rem;
@@ -420,7 +425,9 @@ textarea:focus {
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.18s ease, transform 0.1s ease;
+  transition:
+    background-color 0.18s ease,
+    transform 0.1s ease;
 }
 
 .btn-primary:hover {
@@ -549,7 +556,9 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .item-card:hover {
@@ -821,7 +830,7 @@ textarea:focus {
 }
 
 .banner-alert {
-  background-color: #6B4E16;
+  background-color: #6b4e16;
   color: #fff;
   text-align: center;
   padding: 0.55rem 1rem;
@@ -877,5 +886,28 @@ textarea:focus {
   .surface-card,
   .modal-card {
     padding: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-sub {
+    display: none;
+  }
+
+  .user-chip {
+    border-left: none;
+    padding-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .inline-control,
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .items-grid {
+    grid-template-columns: 1fr;
   }
 }
