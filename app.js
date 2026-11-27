@@ -1,6 +1,6 @@
 /**
  * HANAP — CSU Lost & Found Management System
- * Backend-Connected Domain Controller (Express + PostgreSQL API)[cite: 5]
+ * Backend-Connected Domain Controller (Express + PostgreSQL API)
  */
 
 const API_BASE = "http://localhost:5000/api";
@@ -60,6 +60,11 @@ function setAuthenticatedUser(user) {
   document.getElementById("rep-date").max = today;
   document.getElementById("prefill-contact-preview").textContent =
     `${user.email}${user.mobile ? " • " + user.mobile : ""}`;
+
+  loadUserRecords();
+  if (isStaff) {
+    loadVerificationQueue();
+  }
 
   switchView("browse");
 }
@@ -215,23 +220,30 @@ async function loadVerificationQueue() {
     const reports = await reportsRes.json();
     const claims = await claimsRes.json();
 
+    state.reports = reports;
+    state.claims = claims;
+
+    const pendingClaims = claims.filter((c) => c.status === "Pending");
+    const approvedClaims = claims.filter((c) => c.status === "Approved");
+
     const container = document.getElementById("verification-list");
     container.innerHTML = "";
-    document.getElementById("pending-badge").textContent = claims.length;
+    document.getElementById("pending-badge").textContent = pendingClaims.length;
 
+    // 1. Pending Claims Section
     const claimsHeader = document.createElement("h2");
     claimsHeader.className = "section-heading";
     claimsHeader.textContent = "Claim Pending (Submitted Claims)";
     container.appendChild(claimsHeader);
 
-    if (claims.length === 0) {
+    if (pendingClaims.length === 0) {
       const p = document.createElement("p");
       p.className = "muted-text";
-      p.style.marginBottom = "2rem";
+      p.style.marginBottom = "1.5rem";
       p.textContent = "No pending item claims at this time.";
       container.appendChild(p);
     } else {
-      claims.forEach((claim) => {
+      pendingClaims.forEach((claim) => {
         const el = document.createElement("div");
         el.className = "record-row";
         el.style.marginBottom = "0.75rem";
@@ -243,20 +255,15 @@ async function loadVerificationQueue() {
           </div>
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <span class="status-badge status-Claim-Pending">${claim.status}</span>
-            ${
-              claim.status === "Pending"
-                ? `
-              <button type="button" class="btn-outline-sm" style="color: #2D4224; border-color: #2D4224;" data-approve-claim="${claim.claim_id}">Approve</button>
-              <button type="button" class="btn-outline-sm" style="color: #9B3B33; border-color: #9B3B33;" data-reject-claim="${claim.claim_id}">Reject</button>
-            `
-                : ""
-            }
+            <button type="button" class="btn-outline-sm" style="color: #2D4224; border-color: #2D4224;" data-approve-claim="${claim.claim_id}">Approve</button>
+            <button type="button" class="btn-outline-sm" style="color: #9B3B33; border-color: #9B3B33;" data-reject-claim="${claim.claim_id}">Reject</button>
           </div>
         `;
         container.appendChild(el);
       });
     }
 
+    // 2. All Active Reports & Management Section
     const reportsHeader = document.createElement("h2");
     reportsHeader.className = "section-heading mt-lg";
     reportsHeader.textContent = "All Active Reports & Management";
@@ -283,6 +290,36 @@ async function loadVerificationQueue() {
       `;
       container.appendChild(el);
     });
+
+    // 3. Approved Items & Claims Section (Below All Active Reports & Management)
+    const approvedHeader = document.createElement("h2");
+    approvedHeader.className = "section-heading mt-lg";
+    approvedHeader.textContent = "Approved Items & Claims";
+    container.appendChild(approvedHeader);
+
+    if (approvedClaims.length === 0) {
+      const p = document.createElement("p");
+      p.className = "muted-text";
+      p.textContent = "No approved items or claims recorded yet.";
+      container.appendChild(p);
+    } else {
+      approvedClaims.forEach((claim) => {
+        const el = document.createElement("div");
+        el.className = "record-row";
+        el.innerHTML = `
+          <div>
+            <span class="type-tag">Item: ${escapeHtml(claim.item_name)} (${claim.item_report_id})</span>
+            <strong>Claimant: ${escapeHtml(claim.claimant_name)} &bull; ${escapeHtml(claim.claimant_email)}</strong>
+            <p class="item-meta">Proof of Ownership: "${escapeHtml(claim.proof_description)}"</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span class="status-badge status-Returned">Approved</span>
+            <button type="button" class="btn-outline-sm" data-open-item="${claim.item_report_id}">View Details</button>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
 
     container.querySelectorAll("[data-approve-claim]").forEach((btn) => {
       btn.addEventListener("click", () =>
@@ -326,6 +363,7 @@ async function updateClaimStatus(claimId, status) {
     if (!res.ok) throw new Error("Failed to update claim status");
     showToast(`Claim ${status.toLowerCase()} successfully.`);
     loadVerificationQueue();
+    loadUserRecords();
   } catch (err) {
     console.error("Claim update error:", err);
     showToast("Error updating claim status.");
@@ -338,35 +376,42 @@ async function loadUserRecords() {
   const isAdmin = currentUser.role === "Administrator";
 
   try {
-    const res = await fetch(`${API_BASE}/reports/user/${userId}`);
-    if (!res.ok) throw new Error("Failed to fetch user reports");
-    const userReports = await res.json();
+    const [reportsRes, claimsRes] = await Promise.all([
+      fetch(`${API_BASE}/reports/user/${userId}`),
+      fetch(`${API_BASE}/claims/user/${userId}`),
+    ]);
 
+    if (!reportsRes.ok || !claimsRes.ok)
+      throw new Error("Failed to fetch user records");
+
+    const userReports = await reportsRes.json();
+    const userClaims = await claimsRes.json();
+
+    // Render My Submitted Reports
     const container = document.getElementById("my-reports-list");
     container.innerHTML = "";
 
     if (userReports.length === 0) {
       container.innerHTML = `<p class="muted-text">You have not submitted any reports yet.</p>`;
-      return;
+    } else {
+      userReports.forEach((item) => {
+        const itemID = item.report_id || item.id;
+        const statusClass = `status-${item.status.replace(/\s+/g, "-")}`;
+        const el = document.createElement("div");
+        el.className = "record-row";
+        el.innerHTML = `
+          <div>
+            <strong>${escapeHtml(item.name)}</strong>
+            <p class="item-meta">${item.type} • ${item.category} • ${item.date}</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span class="status-badge ${statusClass}">${item.status}</span>
+            ${isAdmin || item.reporter_id == userId ? `<button type="button" class="btn-outline-sm" style="color: #9B3B33; border-color: #9B3B33;" data-delete-report="${itemID}">Delete</button>` : ""}
+          </div>
+        `;
+        container.appendChild(el);
+      });
     }
-
-    userReports.forEach((item) => {
-      const itemID = item.report_id || item.id;
-      const statusClass = `status-${item.status.replace(/\s+/g, "-")}`;
-      const el = document.createElement("div");
-      el.className = "record-row";
-      el.innerHTML = `
-        <div>
-          <strong>${escapeHtml(item.name)}</strong>
-          <p class="item-meta">${item.type} • ${item.category} • ${item.date}</p>
-        </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <span class="status-badge ${statusClass}">${item.status}</span>
-          ${isAdmin || item.reporter_id == userId ? `<button type="button" class="btn-outline-sm" style="color: #9B3B33; border-color: #9B3B33;" data-delete-report="${itemID}">Delete</button>` : ""}
-        </div>
-      `;
-      container.appendChild(el);
-    });
 
     container.querySelectorAll("[data-delete-report]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -379,6 +424,45 @@ async function loadUserRecords() {
         }
       });
     });
+
+    // Render My Approved Claims (Below My Submitted Reports)
+    const approvedClaims = userClaims.filter((c) => c.status === "Approved");
+    document.getElementById("notif-badge").textContent = approvedClaims.length;
+
+    const approvedContainer = document.getElementById(
+      "my-approved-claims-list",
+    );
+    approvedContainer.innerHTML = "";
+
+    if (approvedClaims.length === 0) {
+      approvedContainer.innerHTML = `<p class="muted-text">You have no approved claims yet.</p>`;
+    } else {
+      approvedClaims.forEach((claim) => {
+        const el = document.createElement("div");
+        el.className = "record-row";
+        el.innerHTML = `
+          <div>
+            <span class="type-tag">${escapeHtml(claim.item_report_id)} • Claim Approved</span>
+            <strong>${escapeHtml(claim.item_name)}</strong>
+            <p class="item-meta">
+              ${claim.custody_location ? `Custody Location: ${escapeHtml(claim.custody_location)}` : `Location: ${escapeHtml(claim.location || "CSU Security / OCSS")}`}
+              &bull; Claim ID: ${escapeHtml(claim.claim_id)}
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span class="status-badge status-Returned">Claim Approved</span>
+            <button type="button" class="btn-outline-sm" data-open-item="${claim.item_report_id}">View Details</button>
+          </div>
+        `;
+        approvedContainer.appendChild(el);
+      });
+
+      approvedContainer.querySelectorAll("[data-open-item]").forEach((btn) => {
+        btn.addEventListener("click", () =>
+          openItemModal(btn.dataset.openItem),
+        );
+      });
+    }
   } catch (err) {
     console.error("Error loading user records:", err);
     showToast("Error loading your personal records.");
@@ -538,9 +622,14 @@ document.getElementById("report-form").addEventListener("submit", async (e) => {
   }
 });
 
-function openItemModal(reportId) {
-  const item = state.reports.find((r) => (r.report_id || r.id) === reportId);
+async function openItemModal(reportId) {
+  let item = state.reports.find((r) => (r.report_id || r.id) === reportId);
+  if (!item) {
+    await initializeAppFromDB();
+    item = state.reports.find((r) => (r.report_id || r.id) === reportId);
+  }
   if (!item) return;
+
   activeModalReportId = reportId;
 
   const badge = document.getElementById("modal-item-badge");

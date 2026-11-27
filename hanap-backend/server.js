@@ -9,7 +9,7 @@ app.use(express.json({ limit: "5mb" }));
 
 const PORT = process.env.PORT || 5000;
 
-// PostgreSQL Connection Pool Setup (Supports Supabase or Local URL)[cite: 1, 14]
+// PostgreSQL Connection Pool Setup (Supports Supabase or Local URL)
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl:
@@ -31,7 +31,7 @@ pool.connect((err, client, release) => {
 
 // --- API Endpoints ---
 
-// 1. Get all reports (Search & Filter - FR-005)[cite: 10, 14]
+// 1. Get all reports (Search & Filter - FR-005)
 app.get("/api/reports", async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -43,7 +43,7 @@ app.get("/api/reports", async (req, res) => {
   }
 });
 
-// 1.1 Get reports submitted by a specific user (My Activity fix)[cite: 14]
+// 1.1 Get reports submitted by a specific user (My Activity)
 app.get("/api/reports/user/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
@@ -57,7 +57,7 @@ app.get("/api/reports/user/:userId", async (req, res) => {
   }
 });
 
-// 1.2 Get all registered users (Admin Dashboard User Directory)[cite: 14]
+// 1.2 Get all registered users (Admin Dashboard User Directory)
 app.get("/api/users", async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -69,7 +69,7 @@ app.get("/api/users", async (req, res) => {
   }
 });
 
-// 2. Submit new report (FR-003, FR-004)[cite: 10, 14]
+// 2. Submit new report (FR-003, FR-004)
 app.post("/api/reports", async (req, res) => {
   const {
     type,
@@ -109,7 +109,7 @@ app.post("/api/reports", async (req, res) => {
   }
 });
 
-// 2.1 DELETE Report Endpoint (Admin feature)[cite: 14]
+// 2.1 DELETE Report Endpoint (Admin feature)
 app.delete("/api/reports/:reportId", async (req, res) => {
   const { reportId } = req.params;
   try {
@@ -129,7 +129,7 @@ app.delete("/api/reports/:reportId", async (req, res) => {
   }
 });
 
-// 3. User Authentication & Login (FR-002, NFR-004)[cite: 10, 14]
+// 3. User Authentication & Login (FR-002, NFR-004)
 app.post("/api/auth/login", async (req, res) => {
   const { email, password } = req.body;
   try {
@@ -151,7 +151,7 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// 4. Registration Endpoint for New Accounts[cite: 14]
+// 4. Registration Endpoint for New Accounts
 app.post("/api/register", async (req, res) => {
   try {
     const { full_name, univ_id, email, mobile, role, password } = req.body;
@@ -190,7 +190,7 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
-// 5. Submit Claim for Found Item (FR-008)[cite: 14]
+// 5. Submit Claim for Found Item (FR-008)
 app.post("/api/claims", async (req, res) => {
   const { reportId, claimantId, proofDescription } = req.body;
   const claimId = `CLM-2026-${Math.floor(104 + Math.random() * 895)}`;
@@ -215,11 +215,11 @@ app.post("/api/claims", async (req, res) => {
   }
 });
 
-// 6. Get all claims[cite: 14]
+// 6. Get all claims
 app.get("/api/claims", async (req, res) => {
   try {
     const { rows } = await pool.query(`
-      SELECT c.*, r.name as item_name, r.type as item_type, r.report_id as item_report_id, u.full_name as claimant_name, u.email as claimant_email
+      SELECT c.*, r.name as item_name, r.type as item_type, r.report_id as item_report_id, r.custody_location, r.location, u.full_name as claimant_name, u.email as claimant_email
       FROM claims c
       JOIN item_reports r ON c.report_id = r.report_id
       JOIN users u ON c.claimant_id = u.user_id
@@ -231,7 +231,27 @@ app.get("/api/claims", async (req, res) => {
   }
 });
 
-// 7. Update Claim Status (Approve or Reject by Staff/Admin)[cite: 14]
+// 6.1 Get claims submitted by a specific user (My Records)
+app.get("/api/claims/user/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { rows } = await pool.query(
+      `
+      SELECT c.*, r.name as item_name, r.type as item_type, r.report_id as item_report_id, r.custody_location, r.location
+      FROM claims c
+      JOIN item_reports r ON c.report_id = r.report_id
+      WHERE c.claimant_id = $1
+      ORDER BY c.created_at DESC
+    `,
+      [userId],
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 7. Update Claim Status (Approve or Reject by Staff/Admin)
 app.put("/api/claims/:claimId/status", async (req, res) => {
   const { claimId } = req.params;
   const { status } = req.body;
