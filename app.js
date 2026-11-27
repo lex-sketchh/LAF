@@ -228,7 +228,6 @@ async function loadVerificationQueue() {
 
     const container = document.getElementById("verification-list");
     container.innerHTML = "";
-    document.getElementById("pending-badge").textContent = pendingClaims.length;
 
     // 1. Pending Claims Section
     const claimsHeader = document.createElement("h2");
@@ -427,8 +426,6 @@ async function loadUserRecords() {
 
     // Render My Approved Claims (Below My Submitted Reports)
     const approvedClaims = userClaims.filter((c) => c.status === "Approved");
-    document.getElementById("notif-badge").textContent = approvedClaims.length;
-
     const approvedContainer = document.getElementById(
       "my-approved-claims-list",
     );
@@ -496,7 +493,12 @@ function renderItemsDirectory() {
   const status = document.getElementById("filter-status").value;
 
   const filtered = state.reports.filter((item) => {
-    if (status === "ALL" && item.status === "Closed") return false;
+    if (
+      status === "ALL" &&
+      (item.status === "Returned" || item.status === "Closed")
+    ) {
+      return false;
+    }
     if (status !== "ALL" && item.status !== status) return false;
     if (type !== "ALL" && item.type !== type) return false;
     if (category !== "ALL" && item.category !== category) return false;
