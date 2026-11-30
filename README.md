@@ -15,3 +15,18 @@ HANAP is a centralized web application built for Caraga State University (CSU) s
 - Frontend: HTML5, CSS3, Vanilla JavaScript
 - Backend: Node.js, Express.js (v5.3.0), CORS (v2.8.6), dotenv (v18.0.10)
 - Database: PostgreSQL (pg v8.23.1 / Supabase)
+
+4. Installation and Setup:
+   
+   1. Requirements:
+   - Node.js (v18 or higher)
+   - PostgreSQL database (local or cloud-hosted like Supabase)
+   - Modern web browser
+     
+   2. Download / Clone:
+   git clone <your-repository-url>
+   cd <project-folder>
+
+  3. Install Dependencies:
+   npm install
+  
