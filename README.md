@@ -10,3 +10,8 @@ HANAP is a centralized web application built for Caraga State University (CSU) s
 - Claim Verification Queue: Security Personnel and Administrators can review, approve, or reject ownership claims and update item statuses.
 - Personal Activity Tracking: Users can view and manage their own submitted reports and track approved claims.
 - Admin Governance Dashboard: Administrators can view registered users and delete invalid reports.
+
+3. Technologies and Versions
+- Frontend: HTML5, CSS3, Vanilla JavaScript
+- Backend: Node.js, Express.js (v5.3.0), CORS (v2.8.6), dotenv (v18.0.10)
+- Database: PostgreSQL (pg v8.23.1 / Supabase)
