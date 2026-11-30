@@ -51,3 +51,32 @@ const MAX_MESSAGE_LENGTH = 500;       // FR-015
 const MAX_DESCRIPTION_LENGTH = 1000;  // SRS Section 6.2
 const SESSION_TIMEOUT_MIN = 30;       // FR-002
 const MAX_FAILED_LOGINS = 5;          // NFR-004
+
+```
+
+Secrets: Never push passwords, database URLs, or API keys to GitHub. Keep them in .env (listed in .gitignore).
+
+5. Errors, Security, and Privacy
+Catch Every Error: Wrap all fetch() and database calls in try / catch. Never leave a catch block empty.
+Keep User Input on Failure (NFR-011): If saving fails or the internet drops, show a clear message and keep what the user already typed in the form.
+Prevent XSS: Always wrap user text in escapeHtml() before placing it inside innerHTML.
+Hide Private Details (BR-004, NFR-005): Never send a reporter's email, phone number, or University ID to public search or item detail screens.
+Safe Login Errors (FR-002): Always show "Invalid email or password."—never reveal which one was wrong.
+
+---
+
+6. Comments & Documentation
+Function Docstrings (JSDoc): Add a short comment block above every main function explaining what it does and which SRS requirement (FR-xx / BR-xx) it implements:
+
+/**
+ * Saves a new lost or found item report with status Open.
+ * Implements FR-003, FR-004, and BR-001.
+ */
+async function submitReport(reportData) { ... }
+
+Inline Comments: Explain why a special rule exists (e.g., // BR-006: Remarks are required when rejecting a claim), not what the code literally says. Delete commented-out code before committing.
+
+---
+
+This version keeps every rule required by the **Module 10 rubric** (naming, formatting, HLD structure, constants, error handling, and requirement-linked docstrings) while removing dense jargon so your whole team can follow it easily during code reviews[cite: 1].
+
