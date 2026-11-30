@@ -6,3 +6,8 @@ HANAP is a centralized web application built for Caraga State University (CSU) s
 2. Features (Implemented)
 - User Registration & Login: Account creation and sign-in restricted to official @carsu.edu.ph emails, supporting Student, Faculty/Staff, Security Personnel, and Administrator roles (FR-002).
 - Submit Lost & Found Reports: Users can report lost or found items with descriptions, categories, dates, locations, and custody details while keeping contact info private (FR-003, FR-004).
+- Search & Filter Directory: Real-time search by keyword and filters by report type (Lost/Found), category, and active status (FR-005).
+- Claim Submission: Users can submit proof of ownership on open found items (FR-008).
+- Claim Verification Queue: Security Personnel and Administrators can review, approve, or reject ownership claims and update item statuses.
+- Personal Activity Tracking: Users can view and manage their own submitted reports and track approved claims.
+- Admin Governance Dashboard: Administrators can view registered users and delete invalid reports.
