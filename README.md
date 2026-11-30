@@ -29,4 +29,16 @@ HANAP is a centralized web application built for Caraga State University (CSU) s
 
   3. Install Dependencies:
    npm install
-  
+
+  4. Configuration:
+   Create a .env file in the root folder (copy from .env.example if available) and add your database credentials:
+   PORT=5000
+   DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<database>
+   (Note: Do not commit real passwords or credentials to Git.)
+
+   5. Start the Application:
+   - Start the backend server:
+     node server.js
+   - Open index.html in your web browser (or run it using a local server like VS Code Live Server).
+
+
