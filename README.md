@@ -21,6 +21,11 @@ Setup
    PORT=5000
    DATABASE_URL=postgresql://<username>:<password>@<host>:5432/<database>
 
+TEAM & ROLES
+Ronilo Omac Project Manager / System Analyst
+Cesar Orillan UI/UX Designer / Frontend Developer
+Axell Laag Backend Developer / Database Administrator
+
 Run Instructions
 1. Start the Backend Server:
    node server.js
