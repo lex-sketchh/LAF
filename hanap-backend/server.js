@@ -29,6 +29,16 @@ pool.connect((err, client, release) => {
   release();
 });
 
+// Helper: Get current date (YYYY-MM-DD) in Philippine Time (Asia/Manila)
+function getManilaTodayStr() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Manila",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 // --- API Endpoints ---
 
 // 1. Get all reports (Search & Filter - FR-005)
@@ -79,9 +89,30 @@ app.post("/api/reports", async (req, res) => {
     location,
     date,
     custodyLocation,
+    custody_location,
     reporterId,
+    reporter_id,
     photoDataUrl,
+    image_url,
   } = req.body;
+
+  const finalCustody = custodyLocation ?? custody_location ?? "";
+  const finalReporterId = reporterId ?? reporter_id ?? null;
+  const finalImageUrl = photoDataUrl ?? image_url ?? null;
+
+  // DF-03: Reject missing or future report date (Philippine time)
+  const dateStr = typeof date === "string" ? date.trim().slice(0, 10) : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return res
+      .status(400)
+      .json({ error: "A valid report date (YYYY-MM-DD) is required." });
+  }
+  const todayManila = getManilaTodayStr();
+  if (dateStr > todayManila) {
+    return res
+      .status(400)
+      .json({ error: "Report date cannot be in the future." });
+  }
 
   const reportId = `REP-2026-${Math.floor(104 + Math.random() * 895)}`;
 
@@ -97,25 +128,25 @@ app.post("/api/reports", async (req, res) => {
       category,
       description,
       location,
-      date,
-      custodyLocation || "",
-      reporterId,
-      photoDataUrl,
+      dateStr,
+      finalCustody,
+      finalReporterId,
+      finalImageUrl,
     ];
     const { rows } = await pool.query(query, values);
     res.status(201).json(rows[0]);
   } catch (err) {
+    console.error("Report creation error:", err.message);
     res.status(500).json({ error: err.message });
   }
 });
 
-// 2.1 DELETE Report Endpoint (Admin feature)
+// 2.1 Archive / Close Report Endpoint (DF-05 / FR-014 / BR-008)
 app.delete("/api/reports/:reportId", async (req, res) => {
   const { reportId } = req.params;
   try {
-    await pool.query("DELETE FROM claims WHERE report_id = $1", [reportId]);
     const result = await pool.query(
-      "DELETE FROM item_reports WHERE report_id = $1 RETURNING *",
+      "UPDATE item_reports SET status = 'Closed' WHERE report_id = $1 RETURNING *",
       [reportId],
     );
 
@@ -123,7 +154,11 @@ app.delete("/api/reports/:reportId", async (req, res) => {
       return res.status(404).json({ error: "Report not found." });
     }
 
-    res.json({ success: true, message: "Report deleted successfully." });
+    res.json({
+      success: true,
+      message: "Report archived (Closed) successfully.",
+      report: result.rows[0],
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -151,15 +186,33 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// 4. Registration Endpoint for New Accounts
+// 4. Registration Endpoint for New Accounts (FR-001, DF-01, DF-02)
 app.post("/api/register", async (req, res) => {
   try {
-    const { full_name, univ_id, email, mobile, role, password } = req.body;
+    const fullName = req.body.fullName ?? req.body.full_name;
+    const univId = req.body.univId ?? req.body.univ_id;
+    const { email, mobile, role, password } = req.body;
 
     if (!email || !email.endsWith("@carsu.edu.ph")) {
       return res.status(400).json({
         error:
           "Please use your official Caraga State University email (@carsu.edu.ph).",
+      });
+    }
+
+    // DF-01: Enforce minimum 8-character password
+    if (typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({
+        error: "Password must be at least 8 characters long.",
+      });
+    }
+
+    // DF-02: Only Student and Faculty / Staff may self-register
+    const allowedRoles = ["Student", "Faculty / Staff"];
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({
+        error:
+          "Self-registration is only allowed for Student or Faculty / Staff roles.",
       });
     }
 
@@ -169,7 +222,7 @@ app.post("/api/register", async (req, res) => {
       RETURNING user_id, full_name, email, role;
     `;
 
-    const values = [full_name, univ_id, email, mobile, role, password];
+    const values = [fullName, univId, email, mobile, role, password];
     const result = await pool.query(query, values);
 
     res.status(201).json({
@@ -190,12 +243,36 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
-// 5. Submit Claim for Found Item (FR-008)
+// 5. Submit Claim for Found Item (FR-008, DF-04)
 app.post("/api/claims", async (req, res) => {
-  const { reportId, claimantId, proofDescription } = req.body;
+  const reportId = req.body.reportId ?? req.body.report_id;
+  const claimantId = req.body.claimantId ?? req.body.claimant_id;
+  const proofDescription =
+    req.body.proofDescription ?? req.body.proof_description;
   const claimId = `CLM-2026-${Math.floor(104 + Math.random() * 895)}`;
 
   try {
+    const reportRes = await pool.query(
+      "SELECT report_id, status, reporter_id FROM item_reports WHERE report_id = $1",
+      [reportId],
+    );
+    if (reportRes.rows.length === 0) {
+      return res.status(404).json({ error: "Report not found." });
+    }
+
+    const report = reportRes.rows[0];
+    if (report.status !== "Open") {
+      return res.status(400).json({
+        error: `Item is not available for claims (current status: ${report.status}).`,
+      });
+    }
+
+    if (report.reporter_id && claimantId && report.reporter_id === claimantId) {
+      return res.status(400).json({
+        error: "Reporter cannot claim their own report.",
+      });
+    }
+
     const query = `
       INSERT INTO claims (claim_id, report_id, claimant_id, proof_description, status)
       VALUES ($1, $2, $3, $4, 'Pending') RETURNING *;
