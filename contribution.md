@@ -30,4 +30,13 @@ Write clear, meaningful commit messages so our Git history serves as reliable pr
 4. Resolve any requested changes before merging. Do not merge your own PR without peer approval.
 
 ---
+## 4. Repository Hygiene & Integrity
+* *No secrets in Git:* Never commit .env files, database passwords, or API keys. Keep sensitive settings in .env (ignored via .gitignore) and update .env.example if new variables are added.
+* *Keep docs updated:* Update JSDoc comments and README.md in the same PR whenever you change setup steps or add features.
+* *Honest commit history:* Commit only your own work under your own GitHub account—never commit on behalf of a teammate or rewrite shared history[cite: 1, 2, 30, 43].
+Sent 4m ago
+Compose
+Write to CSC ta et
+
+
 
