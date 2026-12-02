@@ -21,6 +21,11 @@ Setup
    PORT=5000
    DATABASE_URL=postgresql://<username>:<password>@<host>:5432/<database>
 
+TEAM & ROLES
+Ronilo Omac Project Manager / System Analyst
+Cesar Orillan UI/UX Designer / Frontend Developer
+Axell Laag Backend Developer / Database Administrator
+
 Run Instructions
 1. Start the Backend Server:
    node server.js
@@ -41,6 +46,5 @@ Project Structure
 - server.js         - Node.js/Express backend server and PostgreSQL REST API endpoints
 - package.json      - Project metadata and npm dependencies
 - package-lock.json - Locked dependency versions
-- .env              - Local environment variables (excluded from public repo)
 - README.md         - Project overview, setup, and run documentation
 
