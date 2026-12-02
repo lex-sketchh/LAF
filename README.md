@@ -34,3 +34,13 @@ Run Instructions
    - Security Personnel: security@carsu.edu.ph | Password: Password123
    - Administrator: admin@carsu.edu.ph | Password: Password123
 
+Project Structure
+- index.html        - Main user interface (Landing page, Workspace, Modals)
+- styles.css        - Application styling, color palette, and responsive layout
+- app.js            - Frontend logic, search/filtering, view switching, and API requests
+- server.js         - Node.js/Express backend server and PostgreSQL REST API endpoints
+- package.json      - Project metadata and npm dependencies
+- package-lock.json - Locked dependency versions
+- .env              - Local environment variables (excluded from public repo)
+- README.md         - Project overview, setup, and run documentation
+
