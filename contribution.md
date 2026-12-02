@@ -10,3 +10,16 @@ Welcome to the *HANAP — CSU Lost & Found Management System* repository (Team B
 * *Delete merged branches:* Once your Pull Request is merged into main, delete the branch and run git pull on main before starting your next task.
 
 ---
+## 2. Commit Message Conventions
+Write clear, meaningful commit messages so our Git history serves as reliable project evidence:
+* Use *imperative mood* (start with a verb like Add, Fix, Update, Refactor).
+* Keep the subject line *50 characters or fewer*, with *no trailing period*.
+* Reference the related SRS requirement (FR-xx / BR-xx) or GitHub issue (#xx) when applicable.
+* Make small, frequent commits—never push one giant commit at the end of the week.
+
+*Examples:*
+* Add lost-item report submission form (FR-003)
+* Fix form reset on failed API fetch (NFR-011)
+* Update STYLE_GUIDE.md with HLD v1.1 layers
+
+---
