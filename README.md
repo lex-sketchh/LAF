@@ -46,6 +46,5 @@ Project Structure
 - server.js         - Node.js/Express backend server and PostgreSQL REST API endpoints
 - package.json      - Project metadata and npm dependencies
 - package-lock.json - Locked dependency versions
-- .env              - Local environment variables (excluded from public repo)
 - README.md         - Project overview, setup, and run documentation
 
