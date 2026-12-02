@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+hanap-backend/node_modules/
+package-lock.json
+
+# Environment variables & secrets
+.env
+.env.*
+hanap-backend/.env
+hanap-backend/.env.*
+!.env.example
+!hanap-backend/.env.example
+
+# Test & coverage output
+coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
