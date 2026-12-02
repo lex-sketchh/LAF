@@ -23,3 +23,11 @@ Write clear, meaningful commit messages so our Git history serves as reliable pr
 * Update STYLE_GUIDE.md with HLD v1.1 layers
 
 ---
+## 3. Pull Request & Code Review Process
+1. Push your branch to GitHub (git push -u origin <branch-name>) and open a *Pull Request (PR)* targeting main.
+2. Assign *at least one teammate* who did not write the code as the *Reviewer*.
+3. The Reviewer checks the code against STYLE_GUIDE.md and our *Peer-Review Checklist* (SRS traceability, 2-space Prettier formatting, HLD v1.1 layer boundaries, error handling, and JSDoc requirement tags) within *48 hours*.
+4. Resolve any requested changes before merging. Do not merge your own PR without peer approval.
+
+---
+
