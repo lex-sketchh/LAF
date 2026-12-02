@@ -267,12 +267,6 @@ app.post("/api/claims", async (req, res) => {
       });
     }
 
-    if (report.reporter_id && claimantId && report.reporter_id === claimantId) {
-      return res.status(400).json({
-        error: "Reporter cannot claim their own report.",
-      });
-    }
-
     const query = `
       INSERT INTO claims (claim_id, report_id, claimant_id, proof_description, status)
       VALUES ($1, $2, $3, $4, 'Pending') RETURNING *;
