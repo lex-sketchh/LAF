@@ -1,0 +1,9 @@
+{
+  "name": "HANAP — CSU Lost & Found Management System",
+  "short_name": "HANAP",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#D4D0B9",
+  "theme_color": "#394931",
+  "description": "Caraga State University Lost & Found Management System"
+}
