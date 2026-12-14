@@ -44,6 +44,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background-color: var(--bg-page);
@@ -327,6 +331,90 @@ body {
   color: var(--text-muted);
   font-size: 0.96rem;
   margin: 0 0 1.65rem;
+}
+
+/* ==========================================================================
+   Landing Info Sections (How It Works & Privacy & Safety)
+   ========================================================================== */
+.landing-info-section {
+  padding: 3.5rem 0 1rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.section-intro {
+  max-width: 640px;
+  margin-bottom: 1.75rem;
+}
+
+.section-title-serif {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  color: var(--color-accent);
+  margin: 0 0 0.45rem;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+.info-card {
+  background-color: var(--bg-surface);
+  border: 1px solid rgba(182, 181, 163, 0.7);
+  border-radius: 18px;
+  padding: 1.45rem;
+  box-shadow: var(--shadow-card);
+}
+
+.step-number {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+  background-color: var(--color-accent);
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 0.85rem;
+}
+
+.info-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--color-accent);
+  margin: 0 0 0.45rem;
+}
+
+.info-card p,
+.privacy-point p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.privacy-panel {
+  padding: 2.25rem;
+}
+
+.privacy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.35rem;
+}
+
+.privacy-point {
+  background-color: rgba(212, 208, 185, 0.35);
+  border: 1px solid rgba(182, 181, 163, 0.65);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+}
+
+.privacy-point strong {
+  display: block;
+  color: var(--color-accent);
+  font-size: 0.98rem;
+  margin-bottom: 0.3rem;
 }
 
 /* ==========================================================================
@@ -869,7 +957,8 @@ textarea:focus {
     gap: 2rem;
   }
 
-  .filter-grid {
+  .filter-grid,
+  .steps-grid {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -878,13 +967,16 @@ textarea:focus {
   .form-row-2,
   .filter-grid,
   .hero-highlights,
-  .segmented-control {
+  .segmented-control,
+  .steps-grid,
+  .privacy-grid {
     grid-template-columns: 1fr;
   }
 
   .auth-card,
   .surface-card,
-  .modal-card {
+  .modal-card,
+  .privacy-panel {
     padding: 1.5rem;
   }
 }

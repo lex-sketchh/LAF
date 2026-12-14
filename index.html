@@ -25,8 +25,8 @@
 
         <!-- Guest Navigation -->
         <nav class="nav-links" id="guest-nav" aria-label="Public Navigation">
-          <a href="#how-it-works" class="nav-link">How it works</a>
-          <a href="#privacy-policy" class="nav-link">Privacy &amp; Safety</a>
+          <a href="#how-it-works" class="nav-link" data-guest-scroll>How it works</a>
+          <a href="#privacy-safety" class="nav-link" data-guest-scroll>Privacy &amp; Safety</a>
           <button type="button" class="btn-link" id="nav-login-trigger">
             Log in
           </button>
@@ -104,7 +104,7 @@
             personal contact details.
           </p>
 
-          <div class="hero-highlights" id="how-it-works">
+          <div class="hero-highlights">
             <div class="highlight-item">
               <strong>Privacy Protected</strong>
               <span
@@ -122,7 +122,7 @@
           </div>
 
           <!-- Quick Demo Role Switcher for UAT / Evaluation -->
-          <div class="demo-box" id="privacy-policy">
+          <div class="demo-box">
             <p class="demo-title">
               Quick UAT Demo Accounts (One-Click Sign In):
             </p>
@@ -303,6 +303,120 @@
           </section>
         </div>
       </div>
+
+      <!-- HOW IT WORKS SECTION -->
+      <section
+        id="how-it-works"
+        class="landing-info-section"
+        aria-labelledby="how-heading"
+      >
+        <div class="container">
+          <div class="section-intro">
+            <span class="eyebrow">Simple 4-Step Recovery</span>
+            <h2 id="how-heading" class="section-title-serif">How HANAP Works</h2>
+            <p class="muted-text">
+              Designed for Caraga State University students, faculty, and staff
+              to reunite items with their rightful owners.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="info-card">
+              <span class="step-number">01</span>
+              <h3>Sign In with CSU Email</h3>
+              <p>
+                Register or log in using your official
+                <code>@carsu.edu.ph</code> account to keep campus accountability
+                intact.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <span class="step-number">02</span>
+              <h3>Report Lost or Found</h3>
+              <p>
+                Log item details, category, and location. Found items record
+                where the item is safely surrendered (e.g., Main Gate or OCSS).
+              </p>
+            </article>
+
+            <article class="info-card">
+              <span class="step-number">03</span>
+              <h3>Search &amp; Submit a Claim</h3>
+              <p>
+                Filter active campus listings and submit private proof of
+                ownership—such as serial numbers or unique marks.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <span class="step-number">04</span>
+              <h3>Security Verification &amp; Release</h3>
+              <p>
+                CSU Security Personnel review your proof, approve valid claims,
+                and coordinate safe item release.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRIVACY & SAFETY SECTION -->
+      <section
+        id="privacy-safety"
+        class="landing-info-section"
+        aria-labelledby="privacy-heading"
+      >
+        <div class="container">
+          <div class="surface-card privacy-panel">
+            <div class="section-intro">
+              <span class="eyebrow">Data Privacy &amp; Campus Governance</span>
+              <h2 id="privacy-heading" class="section-title-serif">
+                Privacy &amp; Safety Standards
+              </h2>
+              <p class="muted-text">
+                Built around Data Privacy Act principles (BR-004 / NFR-005) and
+                CSU Security custody rules.
+              </p>
+            </div>
+
+            <div class="privacy-grid">
+              <div class="privacy-point">
+                <strong>No Public Contact Exposure</strong>
+                <p>
+                  Your email address, mobile number, and University ID are never
+                  displayed on public item cards or search results.
+                </p>
+              </div>
+
+              <div class="privacy-point">
+                <strong>Proof-of-Ownership Gatekeeping</strong>
+                <p>
+                  Claimants must provide specific identifying details before an
+                  item transitions to <em>Claim Pending</em>, preventing false
+                  claims.
+                </p>
+              </div>
+
+              <div class="privacy-point">
+                <strong>Verified Campus Custody</strong>
+                <p>
+                  Only authorized CSU Security Personnel and Administrators can
+                  approve claims, verify release, or archive closed records.
+                </p>
+              </div>
+
+              <div class="privacy-point">
+                <strong>Complete Audit Trail</strong>
+                <p>
+                  Reports are archived rather than permanently erased so campus
+                  security maintains accountability for every item.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- =====================================================================

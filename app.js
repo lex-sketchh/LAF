@@ -75,8 +75,30 @@ function logout() {
   document.getElementById("auth-nav").classList.add("hidden");
   document.getElementById("landing-view").classList.remove("hidden");
   document.getElementById("guest-nav").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
   showToast("You have been signed out.");
 }
+
+// Guest Navigation Smooth Scroll & Brand Home Action
+document.querySelectorAll("[data-guest-scroll]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    const targetId = link.getAttribute("href");
+    const targetEl = document.querySelector(targetId);
+    if (targetEl) {
+      e.preventDefault();
+      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+});
+
+document.getElementById("brand-home").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (currentUser) {
+    switchView("browse");
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
 
 document.getElementById("switch-to-login").addEventListener("click", () => {
   document.getElementById("register-card").classList.add("hidden");
@@ -86,7 +108,10 @@ document.getElementById("switch-to-login").addEventListener("click", () => {
 document.getElementById("nav-login-trigger").addEventListener("click", () => {
   document.getElementById("register-card").classList.add("hidden");
   document.getElementById("login-card").classList.remove("hidden");
-  document.getElementById("login-email").focus();
+  document
+    .getElementById("login-card")
+    .scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("login-email").focus({ preventScroll: true });
 });
 
 document.getElementById("switch-to-register").addEventListener("click", () => {
